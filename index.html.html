@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sistem Perakaunan Kelab Sukan & Kebajikan YPJ </title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --muted:#9fb0d0;
+      --text:#eef2ff;
+      --good:#2dd4bf;
+      --bad:#fb7185;
+      --line:rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(122,162,255,.18), transparent 55%),
+                  radial-gradient(900px 600px at 85% 10%, rgba(45,212,191,.12), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    header{
+      padding:24px 16px 12px;
+      max-width:1180px; margin:0 auto;
+      display:flex; gap:14px; align-items:flex-end; justify-content:space-between;
+    }
+    .title h1{margin:0; font-size:20px; letter-spacing:.2px}
+    .title p{margin:6px 0 0; color:var(--muted); font-size:13px}
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border:1px solid var(--line); border-radius:999px;
+      background: rgba(255,255,255,.03);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      font-size:12px; color:var(--muted);
+      white-space:nowrap;
+    }
+    main{max-width:1180px; margin:0 auto; padding:12px 16px 36px; display:grid; grid-template-columns: 420px 1fr; gap:14px}
+    @media (max-width: 980px){ main{grid-template-columns: 1fr} header{flex-direction:column; align-items:flex-start}}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .card .hd h2{margin:0; font-size:14px}
+    .card .bd{padding:14px}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 520px){ .row{grid-template-columns:1fr} }
+    label{display:block; font-size:12px; color:var(--muted); margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius:12px;
+      color:var(--text);
+      padding:10px 10px;
+      outline:none;
+      font-size:13px;
+    }
+    textarea{min-height:70px; resize:vertical}
+    input:focus, select:focus, textarea:focus{border-color: rgba(122,162,255,.65); box-shadow: 0 0 0 3px rgba(122,162,255,.18)}
+    .btnbar{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    button{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+    }
+    button.primary{background: rgba(122,162,255,.18); border-color: rgba(122,162,255,.35)}
+    button.good{background: rgba(45,212,191,.16); border-color: rgba(45,212,191,.35)}
+    button.bad{background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.32)}
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      padding:12px 14px 14px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.12);
+    }
+    @media (max-width: 520px){ .kpi{grid-template-columns:1fr} }
+    .kpi .box{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      background: rgba(255,255,255,.02);
+    }
+    .kpi .box .t{font-size:12px; color:var(--muted); margin-bottom:6px}
+    .kpi .box .v{font-family:var(--mono); font-size:16px}
+    .kpi .box .v.good{color:var(--good)}
+    .kpi .box .v.bad{color:var(--bad)}
+    .tools{display:flex; gap:10px; flex-wrap:wrap}
+    .tools input{max-width:240px}
+    table{width:100%; border-collapse:separate; border-spacing:0; font-size:13px}
+    thead th{
+      text-align:left; font-size:12px; color:var(--muted);
+      border-bottom:1px solid var(--line);
+      padding:10px 10px;
+      background: rgba(0,0,0,.10);
+      position:sticky; top:0; z-index:1;
+    }
+    tbody td{
+      border-bottom:1px solid var(--line);
+      padding:10px 10px;
+      vertical-align:top;
+    }
+    tbody tr:hover{background: rgba(255,255,255,.02)}
+    .tag{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .tag.in{border-color: rgba(45,212,191,.35); background: rgba(45,212,191,.10)}
+    .tag.out{border-color: rgba(251,113,133,.32); background: rgba(251,113,133,.08)}
+    .mono{font-family:var(--mono)}
+    .muted{color:var(--muted)}
+    .right{text-align:right}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .small{padding:7px 9px; font-size:12px; border-radius:10px}
+    .footer-note{padding:10px 14px; color:var(--muted); font-size:12px; border-top:1px solid var(--line)}
+    .hint{font-size:12px; color:var(--muted); margin-top:10px}
+    .pill{
+      padding:6px 10px; border-radius:999px; border:1px dashed var(--line);
+      color:var(--muted); font-size:12px; display:inline-block;
+    }
+    .danger-zone{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .danger-zone .pill{border-style:solid}
+    .hidden{display:none !important}
+    .subcard{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      background: rgba(0,0,0,.10);
+      margin-top:12px;
+    }
+
+    /* Print document styles (white) */
+    .doc{
+      font-family: var(--sans);
+      padding: 24px;
+      color:#0b1020;
+    }
+    .doc h1{margin:0 0 6px; font-size:18px}
+    .doc .sub{color:#445; margin:0 0 16px}
+    .doc .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0 14px}
+    .doc .box{border:1px solid #ccd; border-radius:12px; padding:10px}
+    .doc .box .k{font-size:12px; color:#556; margin-bottom:4px}
+    .doc .box .v{font-size:13px}
+    .doc table{width:100%; border-collapse:collapse}
+    .doc td,.doc th{border:1px solid #ccd; padding:8px; font-size:13px}
+    .doc th{background:#f4f6ff; text-align:left}
+    .doc .sig{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:20px}
+    .doc .sig3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; margin-top:18px}
+    .doc .line{border-top:1px solid #99a; padding-top:10px; font-size:12px; color:#556}
+    .doc .kpi2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0 14px}
+    .doc .kpi4{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin:10px 0 14px}
+    .doc .kbox{border:1px solid #ccd; border-radius:12px; padding:10px}
+    .doc .kbox .t{font-size:12px; color:#556; margin-bottom:6px}
+    .doc .kbox .v{font-family:var(--mono); font-size:14px}
+    .doc .section{margin-top:14px}
+    .doc .section h3{margin:0 0 8px; font-size:13px; color:#223}
+    .doc .smallnote{margin-top:10px; font-size:12px; color:#556}
+
+    /* Modal */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      z-index:9999;
+    }
+    .modal.show{display:flex}
+    .modal .panel{
+      width:min(1060px, 100%);
+      height:min(88vh, 950px);
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .modal .panel .top{
+      padding:10px 12px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.20);
+    }
+    .modal .panel .top .left{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .modal iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      background:#fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+      <div class="title" style="display:flex; gap:12px; align-items:center">
+        <img src="logo kskypj.jpeg" alt="Logo KSKYPJ" width="50" height="50">
+        <div>
+          <h1>Sistem Perakaunan Kelab Sukan &amp; Kebajikan YPJ</h1>
+          <p>Yayasan Pelajaran Johor</p>
+        </div>
+      </div>
+    <div class="chip">Kelab: <b id="orgName">Kelab Contoh</b></div>
+  </header>
+
+  <main>
+    <!-- LEFT -->
+    <section class="card">
+      <div class="hd">
+        <h2>Tambah / Kemaskini Rekod</h2>
+        <span class="pill hidden" id="editPill">Mod Edit</span>
+      </div>
+
+      <div class="bd">
+        <div class="row">
+          <div>
+            <label>Nama Kelab (untuk dokumen)</label>
+            <input id="clubName" placeholder="cth: Kelab Sukan Sekolah" />
+          </div>
+          <div>
+            <label>Tarikh</label>
+            <input id="date" type="date" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Kod Kelab (untuk no rujukan)</label>
+            <input id="orgCode" class="mono" placeholder="cth: KSKYPJ" />
+          </div>
+          <div></div>
+        </div>
+
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Jenis Transaksi</label>
+            <select id="type">
+              <option value="IN">Terimaan (Pendapatan)</option>
+              <option value="OUT">Perbelanjaan</option>
+            </select>
+          </div>
+          <div>
+            <label>No Dokumen (Auto)</label>
+            <input id="docNo" class="mono" placeholder="Auto" disabled />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label id="partyLabel">Diterima daripada</label>
+            <input id="party" placeholder="Nama individu / syarikat" />
+          </div>
+          <div>
+            <label>Kaedah</label>
+            <select id="method">
+              <option value="Tunai">Tunai</option>
+              <option value="Pindahan/FPX">Pindahan/FPX</option>
+              <option value="Cek">Cek</option>
+              <option value="Kad">Kad</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Amaun (RM)</label>
+            <input id="amount" inputmode="decimal" placeholder="cth: 50.00" />
+          </div>
+          <div>
+  <label>Kategori</label>
+  <select id="category"></select>
+  <input id="categoryOther" class="hidden" placeholder="Kategori lain-lain" style="margin-top:8px" />
+</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Butiran / Catatan</label>
+          <textarea id="note" placeholder="cth: Yuran ahli bulan Feb 2026"></textarea>
+        </div>
+
+        <div class="subcard" id="extraBox">
+          <div class="row">
+            <div>
+              <label>No Rujukan (Invois/Resit/Cek/Transaksi) <span class="muted">(pilihan)</span></label>
+              <input id="refNo" placeholder="cth: INV-123 / TXN-ABC / No Cek" />
+            </div>
+            <div>
+              <label>Dokumen Sokongan <span class="muted">(pilihan)</span></label>
+              <input id="supporting" placeholder="cth: Sebutharga, bil, lampiran" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px" id="receivedByRow">
+            <div>
+              <label>Diterima oleh <span class="muted">(pilihan)</span></label>
+              <select id="receivedBy"></select>
+              <input id="receivedByOther" class="hidden" placeholder="Nama diterima oleh" style="margin-top:8px" />
+            </div>
+            <div></div>
+          </div>
+
+          <div class="row" style="margin-top:10px" id="prepAppRow">
+            <div>
+              <label>Disediakan oleh <span class="muted">(pilihan)</span></label>
+              <select id="preparedBy"></select>
+              <input id="preparedByOther" class="hidden" placeholder="Nama disediakan oleh" style="margin-top:8px" />
+            </div>
+            <div>
+              <label>Diluluskan oleh <span class="muted">(pilihan)</span></label>
+              <select id="approvedBy"></select>
+              <input id="approvedByOther" class="hidden" placeholder="Nama diluluskan oleh" style="margin-top:8px" />
+            </div>
+          </div>
+        </div>
+
+        <div class="btnbar">
+          <button class="primary" id="saveBtn">Simpan Rekod</button>
+          <button id="resetBtn">Kosongkan Borang</button>
+          <button class="good" id="docBtn" disabled>Jana Dokumen (Resit/Baucer)</button>
+        </div>
+
+        <div class="hint">
+          • <b>Terimaan</b> → <b>Resit</b> • <b>Perbelanjaan</b> → <b>Baucer Bayaran</b><br/>
+          • Dokumen dipaparkan dalam preview (tidak guna pop-up).
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line); margin:14px 0">
+
+        <div class="subcard">
+          <div class="row">
+            <div>
+              <label>Aliran Tunai: Dari</label>
+              <input id="repFrom" type="date" />
+            </div>
+            <div>
+              <label>Aliran Tunai: Hingga</label>
+              <input id="repTo" type="date" />
+            </div>
+          </div>
+          <div class="btnbar" style="margin-top:10px">
+            <button class="good" id="reportBtn">Jana Penyata Aliran Tunai</button>
+          </div>
+          <div class="hint">Penyata akan kira <b>baki awal</b> (sebelum tarikh mula), jumlah terimaan/perbelanjaan ikut tempoh, pecahan kategori dan senarai transaksi.</div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line); margin:14px 0">
+
+        <div class="danger-zone">
+          <span class="pill">Utiliti Data</span>
+          <button class="small" id="exportBtn">Eksport CSV</button>
+          <button class="small" id="backupBtn">Sandaran (JSON)</button>
+          <input type="file" id="restoreInput" accept=".json" style="display:none" />
+          <button class="small" id="restoreBtn" type="button">Pulih (Import JSON)</button>
+          <button class="small bad" id="wipeBtn">Padam Semua Data</button>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Data disimpan dalam browser (LocalStorage). Gunakan <b>Sandaran</b> untuk pindah ke komputer lain.
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="card">
+      <div class="kpi">
+        <div class="box">
+          <div class="t">Jumlah Terimaan</div>
+          <div class="v good" id="sumIn">RM 0.00</div>
+        </div>
+        <div class="box">
+          <div class="t">Jumlah Perbelanjaan</div>
+          <div class="v bad" id="sumOut">RM 0.00</div>
+        </div>
+        <div class="box">
+          <div class="t">Baki Semasa</div>
+          <div class="v" id="balance">RM 0.00</div>
+        </div>
+      </div>
+
+      <div class="hd">
+        <h2>Buku Tunai / Lejar</h2>
+        <div class="tools">
+          <input id="search" placeholder="Cari (nama, no, kategori, nota, rujukan)..." />
+          <select id="filterType">
+            <option value="ALL">Semua</option>
+            <option value="IN">Terimaan</option>
+            <option value="OUT">Perbelanjaan</option>
+          </select>
+          <button class="small" id="sortBtn">Susun: Terkini</button>
+        </div>
+      </div>
+
+      <div class="bd" style="padding:0">
+        <div style="max-height: 64vh; overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:115px">Tarikh</th>
+                <th style="width:120px">Jenis</th>
+                <th style="width:140px">No Dokumen</th>
+                <th>Butiran</th>
+                <th style="width:130px" class="right">Masuk (RM)</th>
+                <th style="width:130px" class="right">Keluar (RM)</th>
+                <th style="width:140px" class="right">Baki (RM)</th>
+                <th style="width:170px">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note muted" id="countNote">0 rekod</div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="docModal" aria-hidden="true">
+    <div class="panel">
+      <div class="top">
+        <div class="left">
+          <span class="pill" id="docTitlePill">Dokumen</span>
+          <span class="muted" id="docSub">Preview</span>
+        </div>
+        <div class="actions">
+          <button class="small good" id="doPrint">Cetak / Simpan PDF</button>
+          <button class="small" id="closeModal">Tutup</button>
+        </div>
+      </div>
+      <iframe id="docFrame" title="Preview"></iframe>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const KEY = "kelab_akaun_v3";
+  const CFG_KEY = "kelab_akaun_cfg_v3";
+
+  const el = (id)=>document.getElementById(id);
+  const fmtRM = (n)=> "RM " + (Number(n||0).toLocaleString("ms-MY",{minimumFractionDigits:2, maximumFractionDigits:2}));
+  const pad = (n, w=4)=> String(n).padStart(w,"0");
+  const pad5 = (n)=> String(n).padStart(5,"0");
+  const escapeRegExp = (s)=> String(s||"").replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // Senarai dropdown (boleh ubah ikut keperluan)
+  const PEOPLE = [
+    "FARAHDILA BINTI ABDUL GHANI",
+    "MOHAMMAD HAFIZ BIN WAHAB",
+    "HAJI NORHAZLY BIN YUSOF",
+  ];
+
+  const OTHER_OPT = "__OTHER__";
+
+
+// Senarai kategori (boleh ubah ikut keperluan)
+const CATEGORIES = [
+  "Yuran",
+  "Caruman",
+  "Derma / Sumbangan",
+  "Jualan / Kutipan",
+  "Peruntukan",
+  "Elaun / Bayaran",
+  "Alat tulis",
+  "Pengangkutan",
+  "Makan minum",
+  "Barangan Pantri / Kebersihan",
+  "Sewa",
+  "Penyelenggaraan",
+  "Hadiah / Cenderamata",
+  "Program / Aktiviti",
+];
+
+function initCategorySelect(){
+  const sel = el("category");
+  const other = el("categoryOther");
+  if(!sel) return;
+
+  sel.innerHTML = "";
+  const opt0 = document.createElement("option");
+  opt0.value = "";
+  opt0.textContent = "— Pilih kategori —";
+  sel.appendChild(opt0);
+
+  for(const c of CATEGORIES){
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c;
+    sel.appendChild(o);
+  }
+  const o2 = document.createElement("option");
+  o2.value = OTHER_OPT;
+  o2.textContent = "Lain-lain...";
+  sel.appendChild(o2);
+
+  sel.addEventListener("change", ()=>{
+    if(sel.value === OTHER_OPT){
+      other.classList.remove("hidden");
+      other.focus();
+    }else{
+      other.classList.add("hidden");
+      other.value = "";
+    }
+  });
+}
+
+function readCategory(){
+  const v = el("category").value;
+  if(v === OTHER_OPT){
+    return (el("categoryOther").value || "").trim();
+  }
+  return (v || "").trim();
+}
+
+function setCategory(value){
+  const sel = el("category");
+  const other = el("categoryOther");
+  const v = (value || "").trim();
+  if(!v){
+    sel.value = "";
+    other.value = "";
+    other.classList.add("hidden");
+    return;
+  }
+  const has = [...sel.options].some(o => o.value === v);
+  if(has){
+    sel.value = v;
+    other.value = "";
+    other.classList.add("hidden");
+  }else{
+    sel.value = OTHER_OPT;
+    other.classList.remove("hidden");
+    other.value = v;
+  }
+}
+
+  const state = { tx: [], sortDesc: true, editId: null, cfg: { clubName: "Kelab Contoh", orgCode: "KSKYPJ" } };
+
+  function safeUUID(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+  }
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, (c)=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[c]));
+  }
+
+  function load(){
+    try{ state.tx = JSON.parse(localStorage.getItem(KEY) || "[]"); }catch(e){ state.tx=[]; }
+    try{ state.cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"clubName":"Kelab Contoh","orgCode":"KSKYPJ"}'); }catch(e){ /* ignore */ }
+    state.tx = (Array.isArray(state.tx) ? state.tx : []).filter(Boolean);
+  }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state.tx)); }
+  function saveCfg(){ localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg)); }
+
+  function todayISO(){
+    const d = new Date();
+    const tz = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return tz.toISOString().slice(0,10);
+  }
+  
+
+
+function fmtDateMY(dateISO){
+  if(!dateISO) return "";
+  const [y,m,d] = dateISO.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function currentYear(){
+  return new Date().toISOString().slice(0,4);
+}
+
+// kira nombor seterusnya ikut TAHUN + JENIS (IN / OUT)
+function nextSeq(type){
+  const year = currentYear();
+  let maxSeq = 0;
+
+  // guna seq yang disimpan (utama & paling stabil)
+  for(const t of state.tx){
+    if(t.year === year && t.type === type && Number.isFinite(t.seq)){
+      maxSeq = Math.max(maxSeq, t.seq);
+    }
+  }
+
+  // fallback utk data lama (tanpa seq)
+  const prefix = (type === "IN") ? "R" : "V";
+  const re = new RegExp(`^[^-]+-${prefix}-${year}-(\d{5})$`);
+  for(const t of state.tx){
+    const m = String(t.docNo||"").match(re);
+    if(m) maxSeq = Math.max(maxSeq, Number(m[1]));
+  }
+
+  return maxSeq + 1;
+}
+
+function buildDocNo(type, seq){
+  const year = currentYear();
+  const org = (state.cfg.orgCode || "KSKYPJ").trim().toUpperCase() || "KSKYPJ";
+  const prefix = (type === "IN") ? "R" : "V";
+  return `${org}-${prefix}-${year}-${String(seq).padStart(5,"0")}`;
+}function nextDocNo(type, dateISO){
+    const year = (dateISO||todayISO()).slice(0,4);
+    const org = (state.cfg.orgCode || "KSKYPJ").trim().toUpperCase() || "KSKYPJ";
+    const prefix = (type==="IN") ? "R" : "V";
+    const re = new RegExp(`^${escapeRegExp(org)}-${prefix}-${year}-(\d{5})$`);
+    let maxSeq = 0;
+    for(const t of state.tx){
+      const m = String(t.docNo||"").match(re);
+      if(m) maxSeq = Math.max(maxSeq, Number(m[1]||0));
+    }
+    return `${org}-${prefix}-${year}-${pad5(maxSeq + 1)}`;
+  }
+  function parseAmount(s){
+    const cleaned = String(s||"").replace(/,/g,"").trim();
+    const n = Number(cleaned);
+    if(!isFinite(n) || n<=0) return null;
+    return Math.round(n*100)/100;
+  }
+  function setPartyLabel(){
+    el("partyLabel").textContent = (el("type").value==="IN") ? "Diterima daripada" : "Dibayar kepada";
+  }
+  function refreshDocNo(){
+  if(state.editId) return;
+  const type = el("type").value;
+  const seq = nextSeq(type);
+  el("docNo").value = buildDocNo(type, seq);
+}function applyCfg(){
+    el("clubName").value = state.cfg.clubName || "Kelab Contoh";
+    el("orgCode").value = state.cfg.orgCode || "KSKYPJ";
+    el("orgName").textContent = el("clubName").value || "Kelab Contoh";
+  }
+  function updateCfgFromUI(){
+    state.cfg.clubName = (el("clubName").value || "").trim() || "Kelab Contoh";
+    state.cfg.orgCode = (el("orgCode").value || "").trim().toUpperCase() || "KSKYPJ";
+    el("orgName").textContent = state.cfg.clubName;
+    saveCfg();
+  }
+  function resetForm(){
+    state.editId = null;
+    el("editPill").classList.add("hidden");
+    el("saveBtn").textContent = "Simpan Rekod";
+    el("docBtn").disabled = true;
+
+    el("date").value = todayISO();
+    el("type").value = "IN";
+    el("method").value = "Tunai";
+    el("party").value = "";
+    el("amount").value = "";
+    setCategory("");
+    el("note").value = "";
+    el("refNo").value = "";
+    el("supporting").value = "";
+    el("receivedBy").value = "";
+    el("receivedByOther").value = "";
+    el("receivedByOther").classList.add("hidden");
+
+    el("preparedBy").value = "";
+    el("preparedByOther").value = "";
+    el("preparedByOther").classList.add("hidden");
+
+    el("approvedBy").value = "";
+    el("approvedByOther").value = "";
+    el("approvedByOther").classList.add("hidden");
+
+    setPartyLabel();
+    toggleTypeFields();
+    refreshDocNo();
+  }
+
+
+  function initPeopleSelect(selectId, otherInputId, placeholder){
+    const sel = el(selectId);
+    const other = el(otherInputId);
+    sel.innerHTML = "";
+    const opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = placeholder || "— Pilih —";
+    sel.appendChild(opt0);
+
+    for(const p of PEOPLE){
+      const o = document.createElement("option");
+      o.value = p;
+      o.textContent = p;
+      sel.appendChild(o);
+    }
+    const o2 = document.createElement("option");
+    o2.value = OTHER_OPT;
+    o2.textContent = "Lain-lain...";
+    sel.appendChild(o2);
+
+    sel.addEventListener("change", ()=>{
+      if(sel.value === OTHER_OPT){
+        other.classList.remove("hidden");
+        other.focus();
+      }else{
+        other.classList.add("hidden");
+        other.value = "";
+      }
+    });
+  }
+
+  function readSelectWithOther(selectId, otherInputId){
+    const v = el(selectId).value;
+    if(v === OTHER_OPT){
+      return (el(otherInputId).value || "").trim();
+    }
+    return (v || "").trim();
+  }
+
+  function setSelectWithOther(selectId, otherInputId, value){
+    const sel = el(selectId);
+    const other = el(otherInputId);
+    const v = (value || "").trim();
+    if(!v){
+      sel.value = "";
+      other.value = "";
+      other.classList.add("hidden");
+      return;
+    }
+    // if value exists in options, select it; else use OTHER
+    const has = [...sel.options].some(o => o.value === v);
+    if(has){
+      sel.value = v;
+      other.value = "";
+      other.classList.add("hidden");
+    }else{
+      sel.value = OTHER_OPT;
+      other.classList.remove("hidden");
+      other.value = v;
+    }
+  }
+
+  function toggleTypeFields(){
+    const isIn = (el("type").value === "IN");
+    el("receivedByRow").classList.toggle("hidden", !isIn);
+    el("prepAppRow").classList.toggle("hidden", isIn);
+  }
+
+  function computeLedgerRows(txList){
+    const sorted = [...txList].sort((a,b)=> (a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
+    let bal=0;
+    return sorted.map(t=>{
+      const amt = Number(t.amount||0);
+      bal += (t.type==="IN") ? amt : -amt;
+      return {...t, runBal: Math.round(bal*100)/100};
+    });
+  }
+
+  function sumBefore(dateISO){
+    let bal=0;
+    for(const t of state.tx){
+      if((t.date||"") < dateISO){
+        bal += (t.type==="IN") ? Number(t.amount||0) : -Number(t.amount||0);
+      }
+    }
+    return Math.round(bal*100)/100;
+  }
+  function within(t, from, to){
+    const d = t.date || "";
+    if(from && d < from) return false;
+    if(to && d > to) return false;
+    return true;
+  }
+  function groupByCategory(list){
+    const map = new Map();
+    for(const t of list){
+      const key = (t.category || "Lain-lain").trim() || "Lain-lain";
+      map.set(key, (map.get(key)||0) + Number(t.amount||0));
+    }
+    return [...map.entries()].sort((a,b)=>b[1]-a[1]);
+  }
+
+  function render(){
+    const q = (el("search").value || "").trim().toLowerCase();
+    const f = el("filterType").value;
+
+    const filtered = state.tx.filter(t=>{
+      if(f!=="ALL" && t.type!==f) return false;
+      if(!q) return true;
+      const hay = [t.date,t.type,t.docNo,t.party,t.method,t.category,t.note,t.refNo,t.supporting,t.receivedBy,t.preparedBy,t.approvedBy].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    const sumIn = state.tx.filter(t=>t.type==="IN").reduce((a,t)=>a+Number(t.amount||0),0);
+    const sumOut = state.tx.filter(t=>t.type==="OUT").reduce((a,t)=>a+Number(t.amount||0),0);
+    el("sumIn").textContent = fmtRM(sumIn);
+    el("sumOut").textContent = fmtRM(sumOut);
+    el("balance").textContent = fmtRM(sumIn - sumOut);
+
+    const withBalAll = computeLedgerRows(state.tx);
+    const byId = new Map(withBalAll.map(t=>[t.id,t]));
+    let rows = filtered.map(t => byId.get(t.id) || t);
+
+    rows.sort((a,b)=>{
+      const da=(a.date||""); const db=(b.date||"");
+      if(da!==db) return state.sortDesc ? db.localeCompare(da) : da.localeCompare(db);
+      const ca=(a.createdAt||0), cb=(b.createdAt||0);
+      return state.sortDesc ? cb-ca : ca-cb;
+    });
+
+    const tbody = el("tbody"); tbody.innerHTML="";
+    for(const t of rows){
+      const typeTag = (t.type==="IN") ? `<span class="tag in">⬇️ Terimaan</span>` : `<span class="tag out">⬆️ Belanja</span>`;
+      const masuk = (t.type==="IN") ? fmtRM(t.amount) : "";
+      const keluar = (t.type==="OUT") ? fmtRM(t.amount) : "";
+      const ref = t.refNo ? `<div class="muted">Rujukan: <span class="mono">${escapeHtml(t.refNo)}</span></div>` : "";
+      const detail = `<div><b>${escapeHtml(t.party||"-")}</b> <span class="muted">(${escapeHtml(t.method||"-")})</span></div>
+        <div class="muted">${escapeHtml(t.category||"-")}</div>${ref}
+        <div class="muted" style="margin-top:4px">${escapeHtml(t.note||"")}</div>`;
+      const tr=document.createElement("tr");
+      tr.innerHTML = `<td class="mono">${escapeHtml(fmtDateMY(t.date||""))}</td>
+        <td>${typeTag}</td>
+        <td class="mono">${escapeHtml(t.docNo||"")}</td>
+        <td>${detail}</td>
+        <td class="right mono">${escapeHtml(masuk)}</td>
+        <td class="right mono">${escapeHtml(keluar)}</td>
+        <td class="right mono">${escapeHtml(fmtRM(t.runBal ?? 0))}</td>
+        <td><div class="actions">
+          <button class="small" data-act="edit" data-id="${t.id}">Edit</button>
+          <button class="small good" data-act="doc" data-id="${t.id}">Dokumen</button>
+          <button class="small bad" data-act="del" data-id="${t.id}">Padam</button>
+        </div></td>`;
+      tbody.appendChild(tr);
+    }
+    el("countNote").textContent = `${filtered.length} rekod dipaparkan • ${state.tx.length} jumlah rekod`;
+  }
+
+  function upsertTx(){
+    updateCfgFromUI();
+    const date = el("date").value || todayISO();
+    const type = el("type").value;
+    const party = (el("party").value || "").trim();
+    const method = el("method").value;
+    const category = readCategory();
+    const note = (el("note").value || "").trim();
+    const amount = parseAmount(el("amount").value);
+
+    const refNo = (el("refNo").value || "").trim();
+    const supporting = (el("supporting").value || "").trim();
+    const receivedBy = readSelectWithOther("receivedBy","receivedByOther");
+    const preparedBy = readSelectWithOther("preparedBy","preparedByOther");
+    const approvedBy = readSelectWithOther("approvedBy","approvedByOther");
+
+
+// Validasi wajib (semua medan kecuali Dokumen Sokongan)
+const clubName = (el("clubName").value || "").trim();
+const orgCode = (el("orgCode").value || "").trim();
+
+if(!clubName){ alert("Sila isi Nama Kelab."); return; }
+if(!orgCode){ alert("Sila isi Kod Kelab."); return; }
+if(!date){ alert("Sila pilih Tarikh."); return; }
+if(!method){ alert("Sila pilih Kaedah."); return; }
+if(!category){ alert("Sila pilih / isi Kategori."); return; }
+if(!note){ alert("Sila isi Butiran / Catatan."); return; }
+if(!refNo){ alert("Sila isi No Rujukan."); return; }
+
+if(type === "IN"){
+  if(!receivedBy){ alert("Sila pilih / isi 'Diterima oleh'."); return; }
+}else{
+  if(!preparedBy){ alert("Sila pilih / isi 'Disediakan oleh'."); return; }
+  if(!approvedBy){ alert("Sila pilih / isi 'Diluluskan oleh'."); return; }
+}
+
+    if(!party){ alert("Sila isi nama pihak (diterima daripada / dibayar kepada)."); return; }
+    if(amount===null){ alert("Sila isi amaun yang sah (cth: 50.00)."); return; }
+
+    if(state.editId){
+      const idx = state.tx.findIndex(t=>t.id===state.editId);
+      if(idx<0){ alert("Rekod untuk diedit tidak dijumpai."); resetForm(); return; }
+      const existing = state.tx[idx];
+      state.tx[idx] = {...existing, date,type,party,method,category,note,amount,refNo,supporting,receivedBy,preparedBy,approvedBy, updatedAt: Date.now()};
+      save(); render();
+      el("docBtn").disabled = false;
+      alert("Rekod dikemaskini.");
+      resetForm();
+      return;
+    }
+
+    const seq = nextSeq(type);
+    const docNo = buildDocNo(type, seq);
+
+    state.tx.push({ id: safeUUID(), year: currentYear(), seq, date, type, docNo, party, method, category, note, amount, refNo, supporting, receivedBy, preparedBy, approvedBy, createdAt: Date.now() });
+    save(); render();
+    el("docNo").value = docNo;
+    el("docBtn").disabled = false;
+    alert("Rekod disimpan.");
+    resetForm();
+  }
+
+  function startEdit(id){
+    const t = state.tx.find(x=>x.id===id); if(!t) return;
+    state.editId = id;
+    el("editPill").classList.remove("hidden");
+    el("saveBtn").textContent = "Kemaskini Rekod";
+    el("docBtn").disabled = false;
+
+    el("date").value = t.date || todayISO();
+    el("type").value = t.type || "IN";
+    el("docNo").value = t.docNo || "";
+    el("party").value = t.party || "";
+    el("method").value = t.method || "Tunai";
+    el("amount").value = Number(t.amount||0).toFixed(2);
+    setCategory(t.category || "");
+    el("note").value = t.note || "";
+    el("refNo").value = t.refNo || "";
+    el("supporting").value = t.supporting || "";
+    setSelectWithOther("receivedBy","receivedByOther", t.receivedBy || "");
+    setSelectWithOther("preparedBy","preparedByOther", t.preparedBy || "");
+    setSelectWithOther("approvedBy","approvedByOther", t.approvedBy || "");
+    setPartyLabel();
+    toggleTypeFields();
+  }
+
+  function delTx(id){
+    const t = state.tx.find(x=>x.id===id); if(!t) return;
+    if(!confirm(`Padam rekod ${t.docNo}?`)) return;
+    state.tx = state.tx.filter(x=>x.id!==id);
+    save(); render();
+    if(state.editId===id) resetForm();
+  }
+
+  function makeReceiptHtml(t){
+    const css = document.querySelector("style").textContent;
+    const docName = state.cfg.clubName || "Kelab";
+    const amountText = fmtRM(t.amount);
+    const ref = t.refNo ? `<div class="box"><div class="k">No Rujukan</div><div class="v" style="font-family:var(--mono)">${escapeHtml(t.refNo)}</div></div>` : "";
+    const receivedBy = t.receivedBy ? escapeHtml(t.receivedBy) : "-";
+    return `<!doctype html><html lang="ms"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>RESIT TERIMAAN - ${t.docNo}</title><style>${css}</style></head>
+<body style="background:#fff"><div class="doc">
+<div style="display:flex; align-items:center; gap:14px; margin-bottom:16px"><img src="logo kskypj.jpeg" alt="Logo KSKYPJ" width="70"><div><h1 style="margin:0">${escapeHtml(docName)}</h1><p class="sub" style="margin:4px 0 0">RESIT TERIMAAN</p></div></div>
+<div class="grid">
+  <div class="box"><div class="k">No Resit</div><div class="v" style="font-family:var(--mono)">${escapeHtml(t.docNo)}</div></div>
+  <div class="box"><div class="k">Tarikh</div><div class="v" style="font-family:var(--mono)">${escapeHtml(fmtDateMY(t.date))}</div></div>
+  <div class="box"><div class="k">Diterima daripada</div><div class="v">${escapeHtml(t.party)}</div></div>
+  <div class="box"><div class="k">Kaedah</div><div class="v">${escapeHtml(t.method)}</div></div>
+  <div class="box"><div class="k">Diterima oleh</div><div class="v">${receivedBy}</div></div>
+  ${ref}
+</div>
+<table>
+<tr><th style="width:160px">Kategori</th><th>Butiran</th><th style="width:180px">Amaun</th></tr>
+<tr><td>${escapeHtml(t.category||"-")}</td><td>${escapeHtml(t.note||"-")}</td><td style="font-family:var(--mono)">${escapeHtml(amountText)}</td></tr>
+<tr><th colspan="2" style="text-align:right">Jumlah</th><th style="font-family:var(--mono)">${escapeHtml(amountText)}</th></tr>
+</table>
+<div class="sig">
+  <div class="line">Diterima oleh:<br/> 
+  ${t.receivedBy ? ("<b>"+escapeHtml(t.receivedBy)+"</b>") : "____________________"}<br/>
+  <span style="color:#778">Bendahari<br/>
+  <span style="color:#778">Kelab Sukan & Kebajikan YPJ</div>
+</div>
+<p class="smallnote">Dokumen ini dijana daripada Sistem Perakaunan Kelab Sukan & Kebajikan YPJ. Tidak memerlukan sebarang tandatangan.</p>
+</div></body></html>`;
+  }
+
+  function makeVoucherHtml(t){
+    const css = document.querySelector("style").textContent;
+    const docName = state.cfg.clubName || "Kelab";
+    const amountText = fmtRM(t.amount);
+    const supporting = t.supporting ? escapeHtml(t.supporting) : "-";
+    const preparedBy = t.preparedBy ? escapeHtml(t.preparedBy) : "____________________";
+    const approvedBy = t.approvedBy ? escapeHtml(t.approvedBy) : "____________________";
+    const refLine = t.refNo ? escapeHtml(t.refNo) : "-";
+    return `<!doctype html><html lang="ms"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>BAUCER BAYARAN - ${t.docNo}</title><style>${css}</style></head>
+<body style="background:#fff"><div class="doc">
+<div style="display:flex; align-items:center; gap:14px; margin-bottom:16px"><img src="logo kskypj.jpeg" alt="Logo KSKYPJ" width="70"><div><h1 style="margin:0">${escapeHtml(docName)}</h1><p class="sub" style="margin:4px 0 0">BAUCER BAYARAN</p></div></div>
+<div class="grid">
+  <div class="box"><div class="k">No Baucer</div><div class="v" style="font-family:var(--mono)">${escapeHtml(t.docNo)}</div></div>
+  <div class="box"><div class="k">Tarikh</div><div class="v" style="font-family:var(--mono)">${escapeHtml(fmtDateMY(t.date))}</div></div>
+  <div class="box"><div class="k">Dibayar kepada</div><div class="v">${escapeHtml(t.party)}</div></div>
+  <div class="box"><div class="k">Kaedah Bayaran</div><div class="v">${escapeHtml(t.method)}</div></div>
+  <div class="box"><div class="k">No Rujukan</div><div class="v" style="font-family:var(--mono)">${refLine}</div></div>
+  <div class="box"><div class="k">Dokumen Sokongan</div><div class="v">${supporting}</div></div>
+</div>
+<table>
+<tr><th style="width:160px">Kategori</th><th>Butiran / Tujuan Bayaran</th><th style="width:180px">Amaun</th></tr>
+<tr><td>${escapeHtml(t.category||"-")}</td><td>${escapeHtml(t.note||"-")}</td><td style="font-family:var(--mono)">${escapeHtml(amountText)}</td></tr>
+<tr><th colspan="2" style="text-align:right">Jumlah</th><th style="font-family:var(--mono)">${escapeHtml(amountText)}</th></tr>
+</table>
+    <br>
+<table>
+    <td style="width:50%">
+      <span style="color:#778">Disediakan oleh :</span>
+       <br/>
+       <br/>
+       <br/>
+       <br/>   
+        <div class="line"><b>${preparedBy}</b><br/>
+        <span style="color:#778">Bendahari</span><br/>
+        <span style="color:#778">Kelab Sukan & Kebajikan YPJ</span><br/>
+        <span style="color:#778">Tarikh : ${escapeHtml(fmtDateMY(t.date))}</span>
+        </div> 
+    </td>
+    <td style="width:50%">  
+      <span style="color:#778">Diluluskan oleh :</span>
+       <br/>
+       <br/>
+       <br/>
+       <br/>   
+        <div class="line"><b>${approvedBy}</b><br/>
+        <span style="color:#778">Pengerusi</span><br/>
+        <span style="color:#778">Kelab Sukan & Kebajikan YPJ</span><br/>
+        <span style="color:#778">Tarikh :</span>
+        </div>
+    </td>
+</table>
+<div class="sig" style="margin-top:16px">
+  <div class="line">Diterima oleh (Penerima): ____________________<br/><span style="color:#778">Nama / Tandatangan</span></div>
+  <div class="line">Tarikh Terima: ____________</div>
+</div>
+<p class="smallnote">Dokumen ini dijana daripada Sistem Perakaunan Kelab Sukan & Kebajikan YPJ.</p>
+</div></body></html>`;
+  }
+
+  function makeReportHtml(from, to){
+    const css = document.querySelector("style").textContent;
+    const docName = state.cfg.clubName || "Kelab";
+
+    const opening = from ? sumBefore(from) : 0;
+    const list = state.tx.filter(t => within(t, from, to))
+                         .sort((a,b)=> (a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
+    const receipts = list.filter(t=>t.type==="IN");
+    const payments = list.filter(t=>t.type==="OUT");
+    const totalIn = receipts.reduce((a,t)=>a+Number(t.amount||0),0);
+    const totalOut = payments.reduce((a,t)=>a+Number(t.amount||0),0);
+    const closing = opening + (totalIn - totalOut);
+
+    const inCats = groupByCategory(receipts);
+    const outCats = groupByCategory(payments);
+
+    let run = opening;
+    const txLines = list.map(t=>{
+      const masuk = (t.type==="IN") ? Number(t.amount||0) : 0;
+      const keluar = (t.type==="OUT") ? Number(t.amount||0) : 0;
+      run = run + masuk - keluar;
+      const r = t.refNo ? ` • <span style="font-family:var(--mono)">Ref: ${escapeHtml(t.refNo)}</span>` : "";
+      return `<tr>
+        <td style="font-family:var(--mono)">${escapeHtml(fmtDateMY(t.date||""))}</td>
+        <td>${t.type==="IN" ? "Terimaan" : "Perbelanjaan"}</td>
+        <td style="font-family:var(--mono)">${escapeHtml(t.docNo||"")}</td>
+        <td><b>${escapeHtml(t.party||"-")}</b>${r}<br/><span style="color:#556">${escapeHtml(t.category||"-")}</span><br/><span style="color:#556">${escapeHtml(t.note||"")}</span></td>
+        <td style="text-align:right; font-family:var(--mono)">${masuk?escapeHtml(fmtRM(masuk)):""}</td>
+        <td style="text-align:right; font-family:var(--mono)">${keluar?escapeHtml(fmtRM(keluar)):""}</td>
+        <td style="text-align:right; font-family:var(--mono)">${escapeHtml(fmtRM(run))}</td>
+      </tr>`;
+    }).join("");
+
+    function catTable(pairs){
+      if(!pairs.length) return `<p class="smallnote">Tiada data.</p>`;
+      const lines = pairs.map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td style="text-align:right; font-family:var(--mono)">${escapeHtml(fmtRM(v))}</td></tr>`).join("");
+      const total = pairs.reduce((a,[_k,v])=>a+v,0);
+      return `<table><tr><th>Kategori</th><th style="width:220px">Jumlah</th></tr>${lines}
+              <tr><th style="text-align:right">Jumlah</th><th style="text-align:right; font-family:var(--mono)">${escapeHtml(fmtRM(total))}</th></tr></table>`;
+    }
+
+    return `<!doctype html><html lang="ms"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>PENYATA ALIRAN TUNAI</title><style>${css}</style></head>
+<body style="background:#fff"><div class="doc">
+<div style="display:flex; align-items:center; gap:14px; margin-bottom:18px"><img src="logo kskypj.jpeg" alt="Logo KSKYPJ" width="75"><div><h1 style="margin:0">${escapeHtml(docName)}</h1><p class="sub" style="margin:4px 0 0">PENYATA ALIRAN TUNAI</p></div></div>
+<div class="kpi2">
+  <div class="kbox"><div class="t">Tempoh</div><div class="v">${escapeHtml(fmtDateMY(from)||"(Tiada)")} hingga ${escapeHtml(fmtDateMY(to)||"(Tiada)")}</div></div>
+  <div class="kbox"><div class="t">Tarikh Jana</div><div class="v" style="font-family:var(--mono)">${escapeHtml(fmtDateMY((new Date()).toISOString().slice(0,10)))}</div></div>
+</div>
+<div class="kpi4">
+  <div class="kbox"><div class="t">Baki Awal</div><div class="v">${escapeHtml(fmtRM(opening))}</div></div>
+  <div class="kbox"><div class="t">Jumlah Terimaan</div><div class="v">${escapeHtml(fmtRM(totalIn))}</div></div>
+  <div class="kbox"><div class="t">Jumlah Perbelanjaan</div><div class="v">${escapeHtml(fmtRM(totalOut))}</div></div>
+  <div class="kbox"><div class="t">Baki Akhir</div><div class="v">${escapeHtml(fmtRM(closing))}</div></div>
+</div>
+
+<div class="section"><h3>Pecahan Terimaan Mengikut Kategori</h3>${catTable(inCats)}</div>
+<div class="section"><h3>Pecahan Perbelanjaan Mengikut Kategori</h3>${catTable(outCats)}</div>
+
+<div class="section">
+  <h3>Senarai Transaksi Dalam Tempoh</h3>
+  <table>
+    <tr><th style="width:110px">Tarikh</th><th style="width:120px">Jenis</th><th style="width:140px">No Dokumen</th><th>Butiran</th>
+        <th style="width:150px">Masuk</th><th style="width:150px">Keluar</th><th style="width:150px">Baki</th></tr>
+    <tr><td colspan="6" style="text-align:right"><b>Baki Awal</b></td><td style="text-align:right; font-family:var(--mono)"><b>${escapeHtml(fmtRM(opening))}</b></td></tr>
+    ${txLines || `<tr><td colspan="7" style="color:#556">Tiada transaksi dalam tempoh dipilih.</td></tr>`}
+    <tr><td colspan="6" style="text-align:right"><b>Baki Akhir</b></td><td style="text-align:right; font-family:var(--mono)"><b>${escapeHtml(fmtRM(closing))}</b></td></tr>
+  </table>
+</div>
+
+<div class="sig">
+  <div class="line">Disediakan oleh: ____________________<br/><span style="color:#778">Nama / Tandatangan</span></div>
+  <div class="line">Disahkan oleh: ____________________<br/><span style="color:#778">Nama / Tandatangan</span></div>
+</div>
+<p class="smallnote">Nota: Baki awal dikira berdasarkan semua transaksi sebelum tarikh mula.</p>
+</div></body></html>`;
+  }
+
+  function showDoc(html, titleText){
+    el("docTitlePill").textContent = titleText || "Dokumen";
+    el("docSub").textContent = "Preview (anda boleh cetak / simpan PDF)";
+    el("docFrame").srcdoc = html;
+    el("docModal").classList.add("show");
+    el("docModal").setAttribute("aria-hidden","false");
+  }
+  function openDocForTx(t){
+    updateCfgFromUI();
+    const isReceipt = t.type==="IN";
+    const html = isReceipt ? makeReceiptHtml(t) : makeVoucherHtml(t);
+    showDoc(html, (isReceipt ? "Resit Terimaan • " : "Baucer Bayaran • ") + t.docNo);
+  }
+  function openDocFromForm(){
+    if(state.editId){
+      const t = state.tx.find(x=>x.id===state.editId);
+      if(t) return openDocForTx(t);
+    }
+    const docNo = el("docNo").value;
+    const t = state.tx.find(x=>x.docNo===docNo);
+    if(t) return openDocForTx(t);
+    alert("Tiada rekod untuk dijana. Sila simpan rekod dahulu.");
+  }
+  function doPrint(){
+    try{ el("docFrame").contentWindow.focus(); el("docFrame").contentWindow.print(); }
+    catch(e){ alert("Cetak gagal. Cuba buka preview semula atau guna Ctrl+P."); }
+  }
+  function closeModal(){
+    el("docModal").classList.remove("show");
+    el("docModal").setAttribute("aria-hidden","true");
+    el("docFrame").srcdoc = "";
+  }
+
+  function exportCSV(){
+    if(!state.tx.length){ alert("Tiada data untuk dieksport."); return; }
+    const rows = computeLedgerRows(state.tx);
+    const header = ["Tarikh","Jenis","NoDokumen","Pihak","Kaedah","Kategori","Nota","Rujukan","DokumenSokongan","DiterimaOleh","DisediakanOleh","DiluluskanOleh","Masuk","Keluar","Baki"];
+    const csvLines = [header.join(",")];
+    for(const t of rows){
+      const masuk = (t.type==="IN") ? Number(t.amount||0).toFixed(2) : "";
+      const keluar = (t.type==="OUT") ? Number(t.amount||0).toFixed(2) : "";
+      const line = [
+        t.date||"", t.type==="IN" ? "Terimaan" : "Perbelanjaan", t.docNo||"", t.party||"", t.method||"",
+        t.category||"", (t.note||"").replace(/\r?\n/g," "),
+        t.refNo||"", t.supporting||"", t.receivedBy||"", t.preparedBy||"", t.approvedBy||"",
+        masuk, keluar, Number(t.runBal||0).toFixed(2)
+      ].map(s=> `"${String(s).replace(/"/g,'""')}"`).join(",");
+      csvLines.push(line);
+    }
+    const blob = new Blob([csvLines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `akaun_kelab_${(new Date()).toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  }
+
+  function backupJSON(){
+    const payload = { version: 4, exportedAt: new Date().toISOString(), cfg: state.cfg, tx: state.tx };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sandaran_akaun_kelab_${(new Date()).toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  }
+
+  function restoreJSON(file){
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const payload = JSON.parse(String(reader.result||""));
+        if(!payload || !Array.isArray(payload.tx)) throw new Error("Format tidak sah");
+        state.tx = payload.tx;
+        state.cfg = payload.cfg || state.cfg;
+        save(); saveCfg();
+        applyCfg(); resetForm(); initReportDates(); render();
+        alert("Data berjaya dipulihkan.");
+      }catch(e){ alert("Gagal import. Pastikan fail JSON sandaran yang betul."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function wipeAll(){
+    if(!confirm("Padam SEMUA data rekod dan tetapan? Tindakan ini tidak boleh dibatalkan.")) return;
+    localStorage.removeItem(KEY); localStorage.removeItem(CFG_KEY);
+    state.tx = []; state.cfg = { clubName: "Kelab Contoh", orgCode: "KSKYPJ" };
+    applyCfg(); resetForm(); initReportDates(); render();
+  }
+
+  function initReportDates(){
+    const allDates = state.tx.map(t=>t.date).filter(Boolean).sort();
+    const t = todayISO();
+    el("repFrom").value = allDates.length ? allDates[0] : t;
+    el("repTo").value = allDates.length ? allDates[allDates.length-1] : t;
+  }
+
+  function openReport(){
+    updateCfgFromUI();
+    const from = el("repFrom").value || "";
+    const to = el("repTo").value || "";
+    if(from && to && from>to){ alert("Tarikh 'Dari' tidak boleh melebihi tarikh 'Hingga'."); return; }
+    showDoc(makeReportHtml(from,to), `Penyata Aliran Tunai • ${fmtDateMY(from)||"—"} hingga ${fmtDateMY(to)||"—"}`);
+  }
+
+  el("type").addEventListener("change", ()=>{ setPartyLabel(); toggleTypeFields(); refreshDocNo(); });
+  el("date").addEventListener("change", refreshDocNo);
+  el("clubName").addEventListener("input", ()=>{ el("orgName").textContent = el("clubName").value || "Kelab Contoh"; });
+  el("clubName").addEventListener("change", ()=>{ updateCfgFromUI(); refreshDocNo(); });
+  el("orgCode").addEventListener("change", ()=>{ updateCfgFromUI(); refreshDocNo(); });
+
+  el("saveBtn").addEventListener("click", upsertTx);
+  el("resetBtn").addEventListener("click", resetForm);
+  el("docBtn").addEventListener("click", openDocFromForm);
+
+  el("search").addEventListener("input", render);
+  el("filterType").addEventListener("change", render);
+  el("sortBtn").addEventListener("click", ()=>{ state.sortDesc=!state.sortDesc; el("sortBtn").textContent = state.sortDesc ? "Susun: Terkini" : "Susun: Terawal"; render(); });
+
+  el("tbody").addEventListener("click", (e)=>{
+    const btn = e.target.closest("button"); if(!btn) return;
+    const id = btn.getAttribute("data-id"); const act = btn.getAttribute("data-act");
+    if(act==="edit") startEdit(id);
+    if(act==="del") delTx(id);
+    if(act==="doc"){ const t = state.tx.find(x=>x.id===id); if(t) openDocForTx(t); }
+  });
+
+  el("exportBtn").addEventListener("click", exportCSV);
+  el("backupBtn").addEventListener("click", backupJSON);
+  el("restoreBtn").addEventListener("click", ()=> el("restoreInput").click());
+  el("restoreInput").addEventListener("change", (e)=>{ const file = e.target.files && e.target.files[0]; if(file) restoreJSON(file); e.target.value=""; });
+  el("wipeBtn").addEventListener("click", wipeAll);
+
+  el("reportBtn").addEventListener("click", openReport);
+
+  el("closeModal").addEventListener("click", closeModal);
+  el("docModal").addEventListener("click", (e)=>{ if(e.target===el("docModal")) closeModal(); });
+  el("doPrint").addEventListener("click", doPrint);
+  document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") closeModal(); });
+
+  initPeopleSelect("receivedBy","receivedByOther","— Pilih penerima —");
+  initPeopleSelect("preparedBy","preparedByOther","— Pilih penyedia —");
+  initPeopleSelect("approvedBy","approvedByOther","— Pilih pelulus —");
+  initCategorySelect();
+
+  load(); applyCfg(); resetForm(); initReportDates(); render();
+})();
+</script>
+</body>
+</html>
